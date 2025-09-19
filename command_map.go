@@ -5,7 +5,7 @@ import (
 	"fmt"
 )
 
-func commandMapF(cfg *config) error {
+func commandMapF(cfg *config, args ...string) error {
 	if cfg.nextURL == nil && cfg.previousURL != nil {
 		return errors.New("you're on the last page")
 	}
@@ -24,7 +24,7 @@ func commandMapF(cfg *config) error {
 	return nil
 }
 
-func commandMapB(cfg *config) error {
+func commandMapB(cfg *config, args ...string) error {
 	if cfg.previousURL == nil {
 		return errors.New("you're on the first page")
 	}
