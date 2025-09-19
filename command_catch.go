@@ -23,6 +23,7 @@ func commandCatch(cfg *config, args ...string) error {
 
 	if randomNumber > pokemonResp.BaseExperience/2 {
 		fmt.Printf("%s was caught!\n", pokemonName)
+		fmt.Println("You may now inspect it with the inspect command.")
 		cfg.pokedex.pokemons[pokemonName] = pokemonResp
 	} else {
 		fmt.Printf("%s escaped!\n", pokemonName)
