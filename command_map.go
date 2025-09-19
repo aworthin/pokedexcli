@@ -1,50 +1,44 @@
 package main
 
 import (
-	"encoding/json"
+	"errors"
 	"fmt"
-	"net/http"
 )
 
-type mapOutput struct {
-	Count    int    `json:"count"`
-	Next     string `json:"next"`
-	Previous string `json:"previous"`
-	Results  []struct {
-		Name string `json:"name"`
-		URL  string `json:"url"`
-	} `json:"results"`
+func commandMapF(cfg *config) error {
+	if cfg.nextURL == nil && cfg.previousURL != nil {
+		return errors.New("you're on the last page")
+	}
+
+	locationsResp, err := cfg.pokeapiClient.ListLocations(cfg.nextURL)
+	if err != nil {
+		return err
+	}
+
+	cfg.nextURL = locationsResp.Next
+	cfg.previousURL = locationsResp.Previous
+
+	for _, loc := range locationsResp.Results {
+		fmt.Println(loc.Name)
+	}
+	return nil
 }
 
-func commandMap(cfg *commandConfig) error {
-	if cfg.nextURL == "" {
-		return fmt.Errorf("you're on the last page")
+func commandMapB(cfg *config) error {
+	if cfg.previousURL == nil {
+		return errors.New("you're on the first page")
 	}
 
-	res, err := http.Get(cfg.nextURL)
+	locationResp, err := cfg.pokeapiClient.ListLocations(cfg.previousURL)
 	if err != nil {
 		return err
 	}
 
-	defer res.Body.Close()
+	cfg.nextURL = locationResp.Next
+	cfg.previousURL = locationResp.Previous
 
-	var pokeMap mapOutput
-	decoder := json.NewDecoder(res.Body)
-	err = decoder.Decode(&pokeMap)
-	if err != nil {
-		return err
+	for _, loc := range locationResp.Results {
+		fmt.Println(loc.Name)
 	}
-
-	if res.StatusCode > 209 {
-		return fmt.Errorf("response failed with status code: %d", res.StatusCode)
-	}
-
-	cfg.nextURL = pokeMap.Next
-	cfg.previousURL = pokeMap.Previous
-
-	for _, result := range pokeMap.Results {
-		fmt.Println(result.Name)
-	}
-
 	return nil
 }

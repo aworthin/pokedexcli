@@ -5,13 +5,17 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/aworthin/pokedexcli/internal/pokeapi"
 )
 
-func startRepl() {
-	cfg := commandConfig{
-		nextURL:     "https://pokeapi.co/api/v2/location-area/",
-		previousURL: "",
-	}
+type config struct {
+	pokeapiClient pokeapi.Client
+	nextURL       *string
+	previousURL   *string
+}
+
+func startRepl(cfg *config) {
 
 	scanner := bufio.NewScanner(os.Stdin)
 	for {
@@ -29,7 +33,7 @@ func startRepl() {
 		command, exists := getCommands()[commandName]
 		if exists {
 
-			err := command.callback(&cfg)
+			err := command.callback(cfg)
 			if err != nil {
 				fmt.Println(err)
 			}
@@ -47,15 +51,10 @@ func cleanInput(text string) []string {
 	return words
 }
 
-type commandConfig struct {
-	nextURL     string
-	previousURL string
-}
-
 type cliCommand struct {
 	name        string
 	description string
-	callback    func(cfg *commandConfig) error
+	callback    func(cfg *config) error
 }
 
 func getCommands() map[string]cliCommand {
@@ -72,12 +71,12 @@ func getCommands() map[string]cliCommand {
 		},
 		"map": {
 			name:        "map",
-			description: "Display next 20 location areas",
-			callback:    commandMap,
+			description: "Display next page of locations",
+			callback:    commandMapF,
 		},
 		"mapb": {
 			name:        "mapb",
-			description: "Display previous 20 location areas",
+			description: "Display previous page of locations",
 			callback:    commandMapB,
 		},
 	}
