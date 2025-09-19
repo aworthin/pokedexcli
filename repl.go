@@ -9,8 +9,13 @@ import (
 	"github.com/aworthin/pokedexcli/internal/pokeapi"
 )
 
+type PokeDex struct {
+	pokemons map[string]pokeapi.RespPokemonDetail
+}
+
 type config struct {
 	pokeapiClient pokeapi.Client
+	pokedex       PokeDex
 	nextURL       *string
 	previousURL   *string
 }
@@ -87,6 +92,11 @@ func getCommands() map[string]cliCommand {
 			name:        "explore",
 			description: "Display pokemon at a location",
 			callback:    commandExplore,
+		},
+		"catch": {
+			name:        "catch",
+			description: "Catch a pokemon at a location",
+			callback:    commandCatch,
 		},
 	}
 }

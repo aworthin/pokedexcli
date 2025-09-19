@@ -6,7 +6,7 @@ import (
 	"net/http"
 )
 
-// ListLocations -
+// LocationDetails -
 func (c *Client) LocationDetails(location string) (RespLocationDetail, error) {
 	url := baseURL + "/location-area/" + location
 
